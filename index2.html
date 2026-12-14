@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Novated Lease Calculator Australia</title>
+
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --text: #203247;
+      --muted: #64748b;
+      --border: #dbe3ec;
+      --primary: #1769aa;
+      --primary-light: #eaf3fb;
+      --green: #087850;
+      --warning: #fff5e4;
+      --warning-border: #e4cc9b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+    }
+
+    header {
+      background: #163b5c;
+      color: white;
+      padding: 22px 24px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 23px;
+    }
+
+    header p {
+      margin: 7px 0 0;
+      color: #d3e2f0;
+    }
+
+    main {
+      max-width: 1500px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 0 0 15px;
+    }
+
+    h3 {
+      font-size: 15px;
+      margin: 0 0 12px;
+    }
+
+    p {
+      line-height: 1.6;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    details {
+      border-bottom: 1px solid var(--border);
+      padding: 13px 0;
+    }
+
+    details:last-child {
+      border-bottom: none;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    label,
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 650;
+      margin: 14px 0 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #a5b5c6;
+      border-radius: 7px;
+      background: white;
+      color: var(--text);
+      font: inherit;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .buttons button {
+      border: 1px solid #a5b5c6;
+      border-radius: 7px;
+      padding: 9px 12px;
+      background: white;
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .buttons button[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+      font-weight: 700;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      background: var(--primary-light);
+      border-radius: 9px;
+      padding: 15px;
+    }
+
+    .metric small {
+      display: block;
+      color: #53677a;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 21px;
+      margin-top: 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 15px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .row strong {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .total {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px;
+      margin-top: 14px;
+      border-radius: 9px;
+      background: var(--primary-light);
+      font-weight: 750;
+    }
+
+    .total strong {
+      font-size: 18px;
+    }
+
+    .track {
+      height: 15px;
+      background: #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: 8px;
+      transition: width .2s;
+    }
+
+    .best {
+      color: var(--green);
+      font-weight: 750;
+      margin-top: 15px;
+    }
+
+    .notice {
+      padding: 13px;
+      background: var(--warning);
+      border: 1px solid var(--warning-border);
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .error {
+      color: #b91c1c;
+      font-weight: 650;
+      font-size: 12px;
+    }
+
+    .positive {
+      color: var(--green);
+    }
+
+    .pill {
+      display: inline-block;
+      background: var(--primary-light);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 850px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 500px) {
+      main {
+        padding: 10px;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      .row {
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111b27;
+        --surface: #1d2b39;
+        --text: #e5edf5;
+        --muted: #b8c8d8;
+        --border: #475569;
+        --primary-light: #263f54;
+        --green: #75ddb0;
+        --warning: #423824;
+        --warning-border: #796438;
+      }
+
+      input,
+      .buttons button {
+        background: #253647;
+        color: var(--text);
+        border-color: #71869b;
+      }
+
+      .metric small {
+        color: #b8c8d8;
+      }
+
+      .track {
+        background: #334155;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Novated Lease Calculator</h1>
+  <p>
+    Compare a novated lease, car loan and keeping your current car.
+  </p>
+</header>
+
+<main>
+
+  <div class="layout">
+
+    <!-- INPUT PANEL -->
+
+    <section class="card">
+
+      <h2>Your Financial Details</h2>
+
+      <!-- PERSONAL FINANCES -->
+
+      <details open>
+        <summary>Personal Finances</summary>
+
+        <label for="salary">Annual gross salary ($)</label>
+        <input
+          id="salary"
+          type="number"
+          min="0"
+          max="10000000"
+          value="120000"
+        >
+
+        <div
+          data-choice="years"
+          data-label="Lease and comparison period"
+          data-options="1:1 year|2:2 years|3:3 years|4:4 years|5:5 years"
+          data-default="5">
+        </div>
+
+        <p class="muted">
+          Australian resident income tax rates are used.
+          Medicare levy is fixed at 2%.
+        </p>
+      </details>
+
+      <!-- NEW VEHICLE -->
+
+      <details open>
+        <summary>New Vehicle</summary>
+
+        <div
+          data-choice="vehicle"
+          data-label="Vehicle type"
+          data-options="EV:EV|Petrol:Petrol|Diesel:Diesel|Hybrid:Hybrid|PHEV:PHEV"
+          data-default="Petrol">
+        </div>
+
+        <label for="price">Drive-away purchase price ($)</label>
+        <input id="price" type="number" min="0" value="55000">
+
+        <label for="fbtBase">FBT base value ($)</label>
+        <input id="fbtBase" type="number" min="0" value="55000">
+
+        <p class="muted">
+          The FBT base value may differ from the drive-away price.
+          Use the value supplied by your lease provider where available.
+        </p>
+
+        <label for="newResale">Expected future resale value ($)</label>
+        <input id="newResale" type="number" min="0" value="25000">
+
+        <div id="newRunningCosts"></div>
+      </details>
+
+      <!-- NOVATED LEASE -->
+
+      <details open>
+        <summary>Novated Lease Quote</summary>
+
+        <label for="leaseQuote">
+          Total quoted payroll deduction ($)
+        </label>
+
+        <input
+          id="leaseQuote"
+          type="number"
+          min="0"
+          value="750"
+        >
+
+        <div
+          data-choice="frequency"
+          data-label="Quote frequency"
+          data-options="26:Fortnightly|12:Monthly"
+          data-default="26">
+        </div>
+
+        <p class="muted">
+          Enter the combined pre-tax and post-tax payroll deduction.
+          Do not enter the provider's estimated take-home-pay reduction.
+          Running costs are assumed to be included in this quote.
+        </p>
+
+        <label for="residualBase">
+          Residual calculation base ($)
+        </label>
+
+        <input
+          id="residualBase"
+          type="number"
+          min="0"
+          value="55000"
+        >
+
+        <div
+          data-choice="residualMode"
+          data-label="Residual calculation"
+          data-options="auto:Automatic|manual:Manual"
+          data-default="auto">
+        </div>
+
+        <div id="manualResidualBox" hidden>
+          <label for="manualResidual">
+            Quoted residual payable ($)
+          </label>
+
+          <input
+            id="manualResidual"
+            type="number"
+            min="0"
+            value="15471.50"
+          >
+        </div>
+
+        <p class="muted">
+          Automatic residuals use indicative ATO minimum percentages.
+          The calculation base may exclude GST.
+          Confirm the actual payable residual with your provider.
+        </p>
+      </details>
+
+      <!-- CAR LOAN -->
+
+      <details>
+        <summary>Car Loan</summary>
+
+        <label for="loanRate">Annual interest rate (%)</label>
+        <input
+          id="loanRate"
+          type="number"
+          min="0"
+          max="100"
+          step="0.1"
+          value="7"
+        >
+
+        <label for="deposit">Cash deposit ($)</label>
+        <input
+          id="deposit"
+          type="number"
+          min="0"
+          value="0"
+        >
+
+        <p class="muted">
+          The remaining purchase price is financed using monthly
+          repayments over the selected comparison period.
+          No balloon payment or additional loan fees are assumed.
+        </p>
+      </details>
+
+      <!-- CURRENT VEHICLE -->
+
+      <details>
+        <summary>Current Vehicle</summary>
+
+        <label for="currentValue">
+          Current market value ($)
+        </label>
+
+        <input
+          id="currentValue"
+          type="number"
+          min="0"
+          value="18000"
+        >
+
+        <label for="currentResale">
+          Expected future resale value ($)
+        </label>
+
+        <input
+          id="currentResale"
+          type="number"
+          min="0"
+          value="9000"
+        >
+
+        <div id="currentRunningCosts"></div>
+
+        <p class="muted">
+          Assumes the current vehicle has no outstanding finance.
+          If replaced, it is sold at its current market value.
+        </p>
+      </details>
+
+      <!-- HOME LOAN OFFSET -->
+
+      <details open>
+        <summary>Home Loan Offset</summary>
+
+        <div
+          data-choice="offset"
+          data-label="Include home loan offset impact?"
+          data-options="off:Off|on:On"
+          data-default="off">
+        </div>
+
+        <div id="offsetSettings" hidden>
+
+          <div
+            data-choice="offsetMode"
+            data-label="Calculation method"
+            data-options="simple:Simple|detailed:Detailed"
+            data-default="simple">
+          </div>
+
+          <label for="mortgageRate">
+            Home loan interest rate (%)
+          </label>
+
+          <input
+            id="mortgageRate"
+            type="number"
+            min="0"
+            max="30"
+            step="0.05"
+            value="5.75"
+          >
+
+          <div id="detailedOffsetSettings" hidden>
+
+            <label for="mortgageBalance">
+              Outstanding mortgage ($)
+            </label>
+
+            <input
+              id="mortgageBalance"
+              type="number"
+              min="0"
+              value="500000"
+            >
+
+            <label for="offsetBalance">
+              Starting offset balance ($)
+            </label>
+
+            <input
+              id="offsetBalance"
+              type="number"
+              min="0"
+              value="50000"
+            >
+
+          </div>
+
+          <p class="muted">
+            Simple mode assumes the full incremental cash balance
+            can offset mortgage interest. Detailed mode applies
+            mortgage and offset balance limits.
+          </p>
+
+        </div>
+      </details>
+
+    </section>
+
+    <!-- RESULTS PANEL -->
+
+    <section>
+
+      <!-- TAX RESULTS -->
+
+      <div class="card">
+
+        <h2>Salary and Tax Impact</h2>
+
+        <div class="metrics">
+
+          <div class="metric">
+            <small>Annual take-home before lease</small>
+            <strong id="takeHomeBefore"></strong>
+          </div>
+
+          <div class="metric">
+            <small>Annual take-home after lease</small>
+            <strong id="takeHomeAfter"></strong>
+          </div>
+
+          <div class="metric">
+            <small>Annual estimated tax savings</small>
+            <strong id="taxSavings"></strong>
+          </div>
+
+          <div class="metric">
+            <small>Effective fortnightly lease cost</small>
+            <strong id="effectiveFortnightly"></strong>
+          </div>
+
+        </div>
+
+        <div class="row">
+          <span>Annual gross lease package</span>
+          <strong id="annualPackage"></strong>
+        </div>
+
+        <div class="row">
+          <span>Estimated pre-tax deductions</span>
+          <strong id="preTax"></strong>
+        </div>
+
+        <div class="row">
+          <span>Estimated post-tax contributions</span>
+          <strong id="postTax"></strong>
+        </div>
+
+        <div class="row">
+          <span>Taxable salary after packaging</span>
+          <strong id="taxableSalary"></strong>
+        </div>
+
+      </div>
+
+      <!-- FBT AND RESIDUAL -->
+
+      <div class="card">
+
+        <h2>FBT and Residual</h2>
+
+        <div class="row">
+          <span>FBT treatment</span>
+          <strong id="fbtTreatment"></strong>
+        </div>
+
+        <div class="row">
+          <span>Annual statutory taxable value before ECM</span>
+          <strong id="statutoryValue"></strong>
+        </div>
+
+        <div class="row">
+          <span>Estimated ECM per fortnight</span>
+          <strong id="ecmValue"></strong>
+        </div>
+
+        <div class="row">
+          <span>Residual percentage</span>
+          <strong id="residualPercentage"></strong>
+        </div>
+
+        <div class="row">
+          <span>Estimated residual payment</span>
+          <strong id="residualPayment"></strong>
+        </div>
+
+        <p id="fbtNote" class="muted"></p>
+
+      </div>
+
+      <!-- OVERALL COMPARISON -->
+
+      <div class="card">
+
+        <h2>Vehicle Cost Comparison</h2>
+
+        <span id="comparisonPeriod" class="pill"></span>
+
+        <div id="comparisonChart"></div>
+
+        <p id="bestOption" class="best" aria-live="polite"></p>
+
+        <div class="row">
+          <span>Lease savings versus car loan</span>
+          <strong id="leaseVsLoan"></strong>
+        </div>
+
+        <div class="row">
+          <span>Lease savings versus keeping current car</span>
+          <strong id="leaseVsKeep"></strong>
+        </div>
+
+      </div>
+
+      <!-- MONTHLY CASH FLOW -->
+
+      <div class="card">
+
+        <h2>Monthly Cash-Flow Comparison</h2>
+
+        <div class="metrics">
+
+          <div class="metric">
+            <small>Novated lease</small>
+            <strong id="leaseMonthly"></strong>
+          </div>
+
+          <div class="metric">
+            <small>Car loan + running costs</small>
+            <strong id="loanMonthly"></strong>
+          </div>
+
+          <div class="metric">
+            <small>Keep current car</small>
+            <strong id="keepMonthly"></strong>
+          </div>
+
+          <div class="metric">
+            <small>Lowest ongoing monthly cost</small>
+            <strong id="monthlyWinner"></strong>
+          </div>
+
+        </div>
+
+        <p class="muted">
+          Monthly figures represent average ongoing cash outflows.
+          Deposits, residual payments and resale proceeds are excluded
+          from these monthly figures but included in the economic
+          comparison.
+        </p>
+
+      </div>
+
+      <!-- DETAILED BREAKDOWN -->
+
+      <div class="card">
+
+        <h2>Detailed Cost Breakdown</h2>
+
+        <p class="muted">
+          Select a scenario to inspect how its total cost is calculated.
+        </p>
+
+        <div
+          data-choice="scenario"
+          data-label="Scenario"
+          data-options="lease:Novated lease|loan:Car loan|keep:Keep current car"
+          data-default="lease">
+        </div>
+
+        <div id="breakdownRows" aria-live="polite"></div>
+
+        <div class="total">
+          <span>Net economic cost</span>
+          <strong id="breakdownTotal"></strong>
+        </div>
+
+        <p id="breakdownFormula" class="muted"></p>
+
+      </div>
+
+      <!-- OFFSET RESULTS -->
+
+      <div class="card">
+
+        <h2>Home Loan Offset Impact</h2>
+
+        <p id="offsetStatus" class="muted">
+          Enable the offset option to include mortgage interest effects.
+        </p>
+
+        <div id="offsetResults" hidden>
+
+          <div class="row">
+            <span>Lease interest adjustment</span>
+            <strong id="leaseOffsetInterest"></strong>
+          </div>
+
+          <div class="row">
+            <span>Car loan interest adjustment</span>
+            <strong id="loanOffsetInterest"></strong>
+          </div>
+
+          <div class="row">
+            <span>Keep car interest adjustment</span>
+            <strong id="keepOffsetInterest"></strong>
+          </div>
+
+          <p class="muted">
+            Mortgage interest adjustments are measured relative to
+            keeping your current car. Negative amounts indicate
+            additional mortgage interest savings.
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- LIMITATIONS -->
+
+      <div class="card">
+
+        <h2>Calculation Assumptions</h2>
+
+        <div class="notice">
+
+          This calculator provides indicative financial estimates only.
+
+          <br><br>
+
+          Australian resident progressive income tax rates for
+          2026–27 are used, with a simplified fixed 2% Medicare levy.
+
+          <br><br>
+
+          Non-exempt vehicles use the 20% statutory FBT method
+          and estimated employee contributions (ECM).
+
+          <br><br>
+
+          Eligible EVs are assumed to qualify for the FBT exemption.
+          Actual eligibility must be confirmed.
+
+          <br><br>
+
+          The model excludes GST adjustments, HELP repayments,
+          reportable fringe benefit effects, tax offsets, Medicare
+          levy reductions and surcharge, financing fees not included
+          in the quote, and any unoffset employer FBT liability.
+
+          <br><br>
+
+          Home loan offset calculations approximate interest monthly
+          using constant interest rates and do not model full mortgage
+          amortisation.
+
+          <br><br>
+
+          Confirm actual deductions, residual payments and tax
+          treatment with your lease provider before making a
+          financial decision.
+
+        </div>
+
+        <p id="errorMessage" class="error" role="status"></p>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</main>
+
+<footer>
+  Novated Lease Calculator Australia |
+  Financial planning estimates only
+</footer>
+
+<script>
+"use strict";
+
+(() => {
+
+  // ============================================================
+  // 1. APPLICATION STATE AND HELPERS
+  // ============================================================
+
+  const state = {};
+
+  const $ = id => document.getElementById(id);
+
+  const money = value =>
+    new Intl.NumberFormat("en-AU", {
+      style: "currency",
+      currency: "AUD",
+      maximumFractionDigits: 0
+    }).format(value);
+
+  const moneyPrecise = value =>
+    new Intl.NumberFormat("en-AU", {
+      style: "currency",
+      currency: "AUD",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(value);
+
+  function show(id, value) {
+    $(id).textContent = value;
+  }
+
+  function readNumber(id) {
+    const element = $(id);
+
+    if (!element) return null;
+
+    const raw = element.value.trim();
+    const value = Number(raw);
+
+    const min = element.min === ""
+      ? 0
+      : Number(element.min);
+
+    const max = element.max === ""
+      ? 100000000
+      : Number(element.max);
+
+    if (
+      raw === "" ||
+      !Number.isFinite(value) ||
+      value < min ||
+      value > max
+    ) {
+      return null;
+    }
+
+    return value;
+  }
+
+  // ============================================================
+  // 2. SEGMENTED BUTTON CONTROLS
+  // ============================================================
+
+  function initialiseChoices() {
+
+    document.querySelectorAll("[data-choice]").forEach(box => {
+
+      const key = box.dataset.choice;
+
+      state[key] = box.dataset.default;
+
+      const label = document.createElement("label");
+      label.textContent = box.dataset.label;
+
+      const group = document.createElement("div");
+      group.className = "buttons";
+
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", box.dataset.label);
+
+      const options = box.dataset.options.split("|");
+
+      options.forEach(option => {
+
+        const [value, text] = option.split(":");
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.dataset.value = value;
+        button.textContent = text;
+
+        button.setAttribute(
+          "aria-pressed",
+          String(value === state[key])
+        );
+
+        button.addEventListener("click", () => {
+          state[key] = value;
+          calculate();
+        });
+
+        group.appendChild(button);
+
+      });
+
+      box.append(label, group);
+
+    });
+
+  }
+
+  function updateChoiceButtons() {
+
+    document.querySelectorAll("[data-choice]").forEach(box => {
+
+      const key = box.dataset.choice;
+
+      box.querySelectorAll("button").forEach(button => {
+
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.value === state[key])
+        );
+
+      });
+
+    });
+
+  }
+
+  // ============================================================
+  // 3. RUNNING COST INPUTS
+  // ============================================================
+
+  const runningCategories = [
+    "Fuel / electricity",
+    "Comprehensive insurance",
+    "Registration and CTP",
+    "Servicing and maintenance",
+    "Tyres",
+    "Roadside assistance",
+    "Other expenses"
+  ];
+
+  const runningDefaults = {
+    new: [1500, 1500, 900, 400, 200, 0, 0],
+    current: [1500, 900, 700, 300, 100, 0, 0]
+  };
+
+  function createRunningCosts(kind, containerId, combined) {
+
+    const container = $(containerId);
+
+    state[kind + "RunningMode"] = "simple";
+
+    const label = document.createElement("label");
+    label.textContent = "Annual running cost method";
+
+    const buttons = document.createElement("div");
+    buttons.className = "buttons";
+
+    buttons.setAttribute("role", "group");
+    buttons.setAttribute(
+      "aria-label",
+      kind + " running cost method"
+    );
+
+    ["simple", "detailed"].forEach(mode => {
+
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.textContent =
+        mode === "simple" ? "Simple" : "Detailed";
+
+      button.dataset.value = mode;
+
+      button.addEventListener("click", () => {
+        state[kind + "RunningMode"] = mode;
+        calculate();
+      });
+
+      buttons.appendChild(button);
+
+    });
+
+    const simpleBox = document.createElement("div");
+    simpleBox.id = kind + "SimpleCosts";
+
+    const simpleLabel = document.createElement("label");
+    simpleLabel.htmlFor = kind + "CombinedCosts";
+    simpleLabel.textContent = "Total annual running costs ($)";
+
+    const simpleInput = document.createElement("input");
+
+    simpleInput.id = kind + "CombinedCosts";
+    simpleInput.type = "number";
+    simpleInput.min = "0";
+    simpleInput.max = "1000000";
+    simpleInput.value = combined;
+
+    simpleBox.append(simpleLabel, simpleInput);
+
+    const detailedBox = document.createElement("div");
+    detailedBox.id = kind + "DetailedCosts";
+    detailedBox.hidden = true;
+
+    runningCategories.forEach((category, index) => {
+
+      const fieldLabel = document.createElement("label");
+
+      const id = kind + "Cost" + index;
+
+      fieldLabel.htmlFor = id;
+      fieldLabel.textContent = category + " ($/year)";
+
+      const input = document.createElement("input");
+
+      input.id = id;
+      input.type = "number";
+      input.min = "0";
+      input.max = "1000000";
+      input.value = runningDefaults[kind][index];
+
+      detailedBox.append(fieldLabel, input);
+
+    });
+
+    const total = document.createElement("p");
+
+    total.id = kind + "RunningTotal";
+    total.className = "muted";
+
+    container.append(
+      label,
+      buttons,
+      simpleBox,
+      detailedBox,
+      total
+    );
+
+  }
+
+  function updateRunningCostControls(kind) {
+
+    const detailed =
+      state[kind + "RunningMode"] === "detailed";
+
+    $(kind + "SimpleCosts").hidden = detailed;
+    $(kind + "DetailedCosts").hidden = !detailed;
+
+    const container = detailed
+      ? $(kind + "DetailedCosts").parentElement
+      : $(kind + "SimpleCosts").parentElement;
+
+    container.querySelectorAll(".buttons button").forEach(button => {
+
+      button.setAttribute(
+        "aria-pressed",
+        String(
+          button.dataset.value ===
+          state[kind + "RunningMode"]
+        )
+      );
+
+    });
+
+  }
+
+  function getRunningCosts(kind) {
+
+    if (state[kind + "RunningMode"] === "simple") {
+      return readNumber(kind + "CombinedCosts");
+    }
+
+    let total = 0;
+
+    for (let i = 0; i < runningCategories.length; i++) {
+
+      const value = readNumber(kind + "Cost" + i);
+
+      if (value === null) return null;
+
+      total += value;
+
+    }
+
+    return total;
+
+  }
+
+  // ============================================================
+  // 4. AUSTRALIAN INCOME TAX
+  // ============================================================
+
+  // Australian resident rates for 2026-27.
+  // Medicare levy is modelled separately at a fixed 2%.
+
+  const taxBrackets = [
+    { limit: 18200, rate: 0 },
+    { limit: 45000, rate: 0.15 },
+    { limit: 135000, rate: 0.30 },
+    { limit: 190000, rate: 0.37 },
+    { limit: Infinity, rate: 0.45 }
+  ];
+
+  function incomeTax(income) {
+
+    let total = 0;
+    let lower = 0;
+
+    for (const bracket of taxBrackets) {
+
+      const taxable =
+        Math.max(0, Math.min(income, bracket.limit) - lower);
+
+      total += taxable * bracket.rate;
+
+      lower = bracket.limit;
+
+      if (income <= bracket.limit) break;
+
+    }
+
+    return total;
+
+  }
+
+  function totalTax(income) {
+    return incomeTax(income) + income * 0.02;
+  }
+
+  // ============================================================
+  // 5. NOVATED LEASE FBT AND ECM
+  // ============================================================
+
+  function calculateLeaseTax(
+    salary,
+    annualPackage,
+    vehicleType,
+    fbtBase
+  ) {
+
+    const exempt = vehicleType === "EV";
+
+    // Simplified statutory formula.
+    const statutoryValue = exempt
+      ? 0
+      : fbtBase * 0.20;
+
+    // Allocate available package funds to ECM first.
+    const postTax = Math.min(
+      annualPackage,
+      statutoryValue
+    );
+
+    const preTax = annualPackage - postTax;
+
+    const ecmShortfall = Math.max(
+      0,
+      statutoryValue - postTax
+    );
+
+    const taxableSalary = Math.max(
+      0,
+      salary - preTax
+    );
+
+    const taxBefore = totalTax(salary);
+    const taxAfter = totalTax(taxableSalary);
+
+    const taxSavings = taxBefore - taxAfter;
+
+    const takeHomeBefore = salary - taxBefore;
+
+    const takeHomeAfter =
+      salary - annualPackage - taxAfter;
+
+    const effectiveAnnual =
+      takeHomeBefore - takeHomeAfter;
+
+    return {
+      exempt,
+      statutoryValue,
+      preTax,
+      postTax,
+      ecmShortfall,
+      taxableSalary,
+      taxSavings,
+      takeHomeBefore,
+      takeHomeAfter,
+      effectiveAnnual,
+      effectiveFortnightly: effectiveAnnual / 26
+    };
+
+  }
+
+  // ============================================================
+  // 6. LEASE RESIDUAL CALCULATION
+  // ============================================================
+
+  const residualPercentages = {
+    1: 0.6563,
+    2: 0.5625,
+    3: 0.4688,
+    4: 0.3750,
+    5: 0.2813
+  };
+
+  function calculateResidual(years, base, mode, manual) {
+
+    const percentage = residualPercentages[years];
+
+    const amount = mode === "manual"
+      ? manual
+      : base * percentage;
+
+    return {
+      percentage,
+      amount
+    };
+
+  }
+
+  // ============================================================
+  // 7. CAR LOAN CALCULATION
+  // ============================================================
+
+  function calculateLoan(
+    price,
+    deposit,
+    annualRate,
+    years
+  ) {
+
+    const principal = price - deposit;
+
+    const months = years * 12;
+
+    const monthlyRate = annualRate / 1200;
+
+    let monthlyPayment = 0;
+
+    if (principal > 0) {
+
+      if (monthlyRate === 0) {
+        monthlyPayment = principal / months;
+      } else {
+
+        monthlyPayment =
+          principal * monthlyRate /
+          (1 - Math.pow(1 + monthlyRate, -months));
+
+      }
+
+    }
+
+    const totalRepayments = monthlyPayment * months;
+
+    const interest = totalRepayments - principal;
+
+    return {
+      principal,
+      deposit,
+      monthlyPayment,
+      totalRepayments,
+      interest
+    };
+
+  }
+
+  // ============================================================
+  // 8. HOME LOAN OFFSET CALCULATIONS
+  // ============================================================
+
+  /*
+    The offset model compares scenario cash balances.
+
+    When a new vehicle replaces the existing car,
+    sale proceeds are received at the beginning.
+
+    Each scenario then has monthly vehicle expenses.
+
+    At the end of the comparison period, residual
+    payments and resale proceeds are included.
+
+    Mortgage interest differences are calculated
+    relative to keeping the current car.
+
+    This avoids treating the same cash balance
+    difference as both a separate saving and an
+    additional vehicle-cost reduction.
+  */
+
+  function createCashFlows(
+    years,
+    lease,
+    loan,
+    newRunning,
+    currentRunning,
+    residual,
+    newResale,
+    currentResale,
+    currentValue
+  ) {
+
+    const months = years * 12;
+
+    const flows = {
+      lease: Array(months).fill(
+        lease.effectiveAnnual / 12
+      ),
+
+      loan: Array(months).fill(
+        loan.monthlyPayment + newRunning / 12
+      ),
+
+      keep: Array(months).fill(
+        currentRunning / 12
+      )
+    };
+
+    // Replacing the current vehicle releases its value.
+    flows.lease[0] -= currentValue;
+    flows.loan[0] -= currentValue;
+
+    // Car loan deposit is paid at commencement.
+    flows.loan[0] += loan.deposit;
+
+    // Lease residual and future resale proceeds.
+    flows.lease[months - 1] += residual - newResale;
+
+    // Car loan vehicle resale proceeds.
+    flows.loan[months - 1] -= newResale;
+
+    // Existing vehicle resale proceeds.
+    flows.keep[months - 1] -= currentResale;
+
+    return flows;
+
+  }
+
+  function offsetInterest(
+    flows,
+    annualRate,
+    mode,
+    mortgage,
+    startingOffset
+  ) {
+
+    const monthlyRate = annualRate / 1200;
+
+    let balance = startingOffset;
+    let interestBenefit = 0;
+
+    for (const expense of flows) {
+
+      // Positive expenses reduce the offset balance.
+      balance -= expense;
+
+      let effectiveBalance;
+
+      if (mode === "detailed") {
+
+        effectiveBalance = Math.min(
+          mortgage,
+          Math.max(0, balance)
+        );
+
+      } else {
+
+        // Signed balance differences are permitted.
+        // This represents an unlimited incremental
+        // offset opportunity-cost approximation.
+        effectiveBalance = balance;
+
+      }
+
+      interestBenefit += effectiveBalance * monthlyRate;
+
+    }
+
+    return interestBenefit;
+
+  }
+
+  function calculateOffsetAdjustments(
+    flows,
+    annualRate,
+    mode,
+    mortgage,
+    startingOffset
+  ) {
+
+    const baseline = offsetInterest(
+      flows.keep,
+      annualRate,
+      mode,
+      mortgage,
+      startingOffset
+    );
+
+    const leaseBenefit = offsetInterest(
+      flows.lease,
+      annualRate,
+      mode,
+      mortgage,
+      startingOffset
+    );
+
+    const loanBenefit = offsetInterest(
+      flows.loan,
+      annualRate,
+      mode,
+      mortgage,
+      startingOffset
+    );
+
+    return {
+      lease: baseline - leaseBenefit,
+      loan: baseline - loanBenefit,
+      keep: 0
+    };
+
+  }
+
+  // ============================================================
+  // 9. COST COMPARISON CHART
+  // ============================================================
+
+  function renderComparison(entries) {
+
+    const chart = $("comparisonChart");
+
+    chart.replaceChildren();
+
+    const max = Math.max(
+      1,
+      ...entries.map(entry => Math.max(0, entry.cost))
+    );
+
+    entries.forEach(entry => {
+
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const label = document.createElement("span");
+      label.textContent = entry.label;
+
+      const value = document.createElement("strong");
+      value.textContent = money(entry.cost);
+
+      row.append(label, value);
+
+      const track = document.createElement("div");
+      track.className = "track";
+
+      const fill = document.createElement("div");
+      fill.className = "fill";
+
+      fill.style.width =
+        Math.max(0, entry.cost) / max * 100 + "%";
+
+      fill.style.background = entry.color;
+
+      track.appendChild(fill);
+
+      chart.append(row, track);
+
+    });
+
+    const best = entries.reduce((a, b) =>
+      a.cost <= b.cost ? a : b
+    );
+
+    show(
+      "bestOption",
+      "Lowest estimated cost: " +
+      best.label +
+      " (" +
+      money(best.cost) +
+      ")"
+    );
+
+  }
+
+  // ============================================================
+  // 10. DETAILED COST BREAKDOWN
+  // ============================================================
+
+  function renderBreakdown(breakdowns) {
+
+    const selected = breakdowns[state.scenario];
+
+    const container = $("breakdownRows");
+
+    container.replaceChildren();
+
+    selected.rows.forEach(([label, value]) => {
+
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const name = document.createElement("span");
+      name.textContent = label;
+
+      const amount = document.createElement("strong");
+
+      amount.textContent =
+        (value < 0 ? "−" : "") +
+        money(Math.abs(value));
+
+      if (value < 0) {
+        amount.className = "positive";
+      }
+
+      row.append(name, amount);
+
+      container.appendChild(row);
+
+    });
+
+    const total = selected.rows.reduce(
+      (sum, row) => sum + row[1],
+      0
+    );
+
+    show("breakdownTotal", money(total));
+
+    show("breakdownFormula", selected.formula);
+
+  }
+
+  // ============================================================
+  // 11. MAIN CALCULATION ENGINE
+  // ============================================================
+
+  function calculate() {
+
+    updateChoiceButtons();
+
+    updateRunningCostControls("new");
+    updateRunningCostControls("current");
+
+    $("manualResidualBox").hidden =
+      state.residualMode !== "manual";
+
+    const offsetEnabled = state.offset === "on";
+
+    const detailedOffset =
+      state.offsetMode === "detailed";
+
+    $("offsetSettings").hidden = !offsetEnabled;
+
+    $("detailedOffsetSettings").hidden =
+      !offsetEnabled || !detailedOffset;
+
+    $("offsetResults").hidden = !offsetEnabled;
+
+    // Read standard inputs.
+
+    const fields = [
+      "salary",
+      "price",
+      "fbtBase",
+      "newResale",
+      "leaseQuote",
+      "residualBase",
+      "loanRate",
+      "deposit",
+      "currentValue",
+      "currentResale"
+    ];
+
+    if (state.residualMode === "manual") {
+      fields.push("manualResidual");
+    }
+
+    if (offsetEnabled) {
+
+      fields.push("mortgageRate");
+
+      if (detailedOffset) {
+        fields.push("mortgageBalance");
+        fields.push("offsetBalance");
+      }
+
+    }
+
+    const values = {};
+
+    for (const field of fields) {
+      values[field] = readNumber(field);
+    }
+
+    const newRunning = getRunningCosts("new");
+
+    const currentRunning = getRunningCosts("current");
+
+    const invalid =
+      Object.values(values).some(value => value === null) ||
+      newRunning === null ||
+      currentRunning === null;
+
+    if (invalid || values.deposit > values.price) {
+
+      show(
+        "errorMessage",
+        "Please enter valid non-negative values. " +
+        "The car loan deposit cannot exceed the purchase price."
+      );
+
+      show(
+        "bestOption",
+        "Results unavailable until inputs are valid."
+      );
+
+      return;
+
+    }
+
+    show("errorMessage", "");
+
+    show(
+      "newRunningTotal",
+      "Annual running costs: " + money(newRunning)
+    );
+
+    show(
+      "currentRunningTotal",
+      "Annual running costs: " + money(currentRunning)
+    );
+
+    const years = Number(state.years);
+    const months = years * 12;
+
+    // ----------------------------------------------------------
+    // Lease tax and FBT
+    // ----------------------------------------------------------
+
+    const annualPackage =
+      values.leaseQuote * Number(state.frequency);
+
+    const lease = calculateLeaseTax(
+      values.salary,
+      annualPackage,
+      state.vehicle,
+      values.fbtBase
+    );
+
+    show("takeHomeBefore", money(lease.takeHomeBefore));
+    show("takeHomeAfter", money(lease.takeHomeAfter));
+    show("taxSavings", money(lease.taxSavings));
+
+    show(
+      "effectiveFortnightly",
+      moneyPrecise(lease.effectiveFortnightly)
+    );
+
+    show("annualPackage", money(annualPackage));
+    show("preTax", money(lease.preTax));
+    show("postTax", money(lease.postTax));
+    show("taxableSalary", money(lease.taxableSalary));
+
+    show(
+      "fbtTreatment",
+      lease.exempt ? "Assumed exempt" : "Non-exempt"
+    );
+
+    show("statutoryValue", money(lease.statutoryValue));
+
+    show(
+      "ecmValue",
+      moneyPrecise(lease.statutoryValue / 26)
+    );
+
+    if (lease.exempt) {
+
+      show(
+        "fbtNote",
+        "EV FBT exemption is assumed. Eligibility must be " +
+        "confirmed. Reportable fringe benefits may still " +
+        "affect income-tested obligations."
+      );
+
+    } else if (lease.ecmShortfall > 0) {
+
+      show(
+        "fbtNote",
+        "Warning: the quoted package is below the estimated " +
+        "ECM requirement by " +
+        money(lease.ecmShortfall) +
+        " annually. Any resulting employer FBT liability " +
+        "is not included."
+      );
+
+    } else {
+
+      show(
+        "fbtNote",
+        "Automatic ECM is allocated within the quoted " +
+        "package. Actual provider deductions may differ."
+      );
+
+    }
+
+    // ----------------------------------------------------------
+    // Residual
+    // ----------------------------------------------------------
+
+    const residual = calculateResidual(
+      years,
+      values.residualBase,
+      state.residualMode,
+      values.manualResidual
+    );
+
+    show(
+      "residualPercentage",
+      (residual.percentage * 100).toFixed(2) + "%"
+    );
+
+    show(
+      "residualPayment",
+      moneyPrecise(residual.amount)
+    );
+
+    // ----------------------------------------------------------
+    // Car loan
+    // ----------------------------------------------------------
+
+    const loan = calculateLoan(
+      values.price,
+      values.deposit,
+      values.loanRate,
+      years
+    );
+
+    // ----------------------------------------------------------
+    // Base economic costs
+    // ----------------------------------------------------------
+
+    const leaseCost =
+      lease.effectiveAnnual * years +
+      residual.amount -
+      values.newResale;
+
+    const loanCost =
+      values.price +
+      loan.interest +
+      newRunning * years -
+      values.newResale;
+
+    const keepCost =
+      values.currentValue -
+      values.currentResale +
+      currentRunning * years;
+
+    // ----------------------------------------------------------
+    // Monthly cash flows
+    // ----------------------------------------------------------
+
+    const monthly = {
+      lease: lease.effectiveAnnual / 12,
+
+      loan:
+        loan.monthlyPayment +
+        newRunning / 12,
+
+      keep:
+        currentRunning / 12
+    };
+
+    show("leaseMonthly", money(monthly.lease));
+    show("loanMonthly", money(monthly.loan));
+    show("keepMonthly", money(monthly.keep));
+
+    const monthlyOptions = [
+      ["Novated lease", monthly.lease],
+      ["Car loan", monthly.loan],
+      ["Keep current car", monthly.keep]
+    ];
+
+    const cheapestMonthly = monthlyOptions.reduce(
+      (a, b) => a[1] <= b[1] ? a : b
+    );
+
+    show("monthlyWinner", cheapestMonthly[0]);
+
+    // ----------------------------------------------------------
+    // Home loan offset
+    // ----------------------------------------------------------
+
+    let offset = {
+      lease: 0,
+      loan: 0,
+      keep: 0
+    };
+
+    if (offsetEnabled) {
+
+      const flows = createCashFlows(
+        years,
+        lease,
+        loan,
+        newRunning,
+        currentRunning,
+        residual.amount,
+        values.newResale,
+        values.currentResale,
+        values.currentValue
+      );
+
+      offset = calculateOffsetAdjustments(
+        flows,
+        values.mortgageRate,
+        state.offsetMode,
+        detailedOffset ? values.mortgageBalance : 0,
+        detailedOffset ? values.offsetBalance : 0
+      );
+
+      show(
+        "offsetStatus",
+        detailedOffset
+          ? "Detailed monthly approximation with mortgage " +
+            "and offset balance limits."
+          : "Simple monthly approximation using the full " +
+            "incremental cash-flow difference."
+      );
+
+      show(
+        "leaseOffsetInterest",
+        money(offset.lease)
+      );
+
+      show(
+        "loanOffsetInterest",
+        money(offset.loan)
+      );
+
+      show(
+        "keepOffsetInterest",
+        money(offset.keep)
+      );
+
+    } else {
+
+      show(
+        "offsetStatus",
+        "Enable the offset option to include mortgage " +
+        "interest effects."
+      );
+
+    }
+
+    // ----------------------------------------------------------
+    // Final economic costs
+    // ----------------------------------------------------------
+
+    const finalCosts = {
+      lease: leaseCost + offset.lease,
+      loan: loanCost + offset.loan,
+      keep: keepCost + offset.keep
+    };
+
+    const entries = [
+      {
+        label: "Novated lease",
+        cost: finalCosts.lease,
+        color: "#347fc3"
+      },
+      {
+        label: "Car loan",
+        cost: finalCosts.loan,
+        color: "#8964c4"
+      },
+      {
+        label: "Keep current car",
+        cost: finalCosts.keep,
+        color: "#159b79"
+      }
+    ];
+
+    show(
+      "comparisonPeriod",
+      years + "-year comparison" +
+      (offsetEnabled ? " including offset impact" : "")
+    );
+
+    renderComparison(entries);
+
+    show(
+      "leaseVsLoan",
+      money(finalCosts.loan - finalCosts.lease)
+    );
+
+    show(
+      "leaseVsKeep",
+      money(finalCosts.keep - finalCosts.lease)
+    );
+
+    // ----------------------------------------------------------
+    // Detailed scenario breakdowns
+    // ----------------------------------------------------------
+
+    const breakdowns = {
+
+      lease: {
+
+        rows: [
+          [
+            "Gross lease payroll deductions",
+            annualPackage * years
+          ],
+          [
+            "Income tax and Medicare savings",
+            -lease.taxSavings * years
+          ],
+          [
+            "Residual payment",
+            residual.amount
+          ],
+          [
+            "Future vehicle resale value",
+            -values.newResale
+          ],
+          [
+            "Mortgage interest adjustment",
+            offset.lease
+          ]
+        ],
+
+        formula:
+          "Gross lease deductions − tax savings + residual " +
+          "− future resale value + mortgage interest adjustment. " +
+          "Running costs are assumed included in the quote."
+
+      },
+
+      loan: {
+
+        rows: [
+          [
+            "Vehicle purchase price",
+            values.price
+          ],
+          [
+            "Loan interest",
+            loan.interest
+          ],
+          [
+            "Running costs",
+            newRunning * years
+          ],
+          [
+            "Future vehicle resale value",
+            -values.newResale
+          ],
+          [
+            "Mortgage interest adjustment",
+            offset.loan
+          ]
+        ],
+
+        formula:
+          "Purchase price + loan interest + running costs " +
+          "− future resale value + mortgage interest adjustment. " +
+          "The purchase price is funded by the deposit and " +
+          "loan principal."
+
+      },
+
+      keep: {
+
+        rows: [
+          [
+            "Current vehicle market value (opportunity cost)",
+            values.currentValue
+          ],
+          [
+            "Future vehicle resale value",
+            -values.currentResale
+          ],
+          [
+            "Running costs",
+            currentRunning * years
+          ],
+          [
+            "Mortgage interest adjustment",
+            offset.keep
+          ]
+        ],
+
+        formula:
+          "Current market value − future resale value + " +
+          "running costs + mortgage interest adjustment. " +
+          "Current market value is an opportunity cost, " +
+          "not a new cash payment."
+
+      }
+
+    };
+
+    renderBreakdown(breakdowns);
+
+    // ----------------------------------------------------------
+    // Important validation warnings
+    // ----------------------------------------------------------
+
+    if (!lease.exempt && lease.ecmShortfall > 0) {
+
+      show(
+        "errorMessage",
+        "Warning: estimated ECM does not fully offset FBT. " +
+        "The resulting FBT liability is excluded from the " +
+        "cost comparison."
+      );
+
+    }
+
+  }
+
+  // ============================================================
+  // 12. INITIALISE APPLICATION
+  // ============================================================
+
+  initialiseChoices();
+
+  createRunningCosts(
+    "new",
+    "newRunningCosts",
+    4500
+  );
+
+  createRunningCosts(
+    "current",
+    "currentRunningCosts",
+    3500
+  );
+
+  document.querySelectorAll("input").forEach(input => {
+
+    input.addEventListener("input", calculate);
+
+  });
+
+  calculate();
+
+})();
+</script>
+
+</body>
+</html>
