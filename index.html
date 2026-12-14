@@ -24,6 +24,55 @@
       box-sizing: border-box;
     }
 
+    /* Stacked cost comparison chart */
+
+    .cost-stack {
+      display: flex;
+      height: 34px;
+      background: #e2e8f0;
+      border-radius: 7px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    
+    .cost-segment {
+      height: 100%;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+    
+    .cost-segment:hover,
+    .cost-segment:focus-visible {
+      filter: brightness(0.85);
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
+    }
+    
+    .cost-tooltip {
+      background: var(--primary-light);
+      border-radius: 9px;
+      padding: 13px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    
+    .cost-tooltip strong {
+      display: block;
+      font-size: 19px;
+      margin-top: 5px;
+    }
+    
+    .cost-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 15px;
+      font-size: 12px;
+    }
+
+
     body {
       margin: 0;
       background: var(--bg);
@@ -714,6 +763,16 @@
         <span id="comparisonPeriod" class="pill"></span>
 
         <div id="comparisonChart"></div>
+
+        <div class="cost-tooltip" aria-live="polite">
+
+          <span id="costTooltipLabel">
+            Hover over a cost component to see its value
+          </span>
+        
+          <strong id="costTooltipValue"></strong>
+        
+        </div>
 
         <p id="bestOption" class="best" aria-live="polite"></p>
 
@@ -1594,61 +1653,146 @@ function updateResaleValue() {
   // 9. COST COMPARISON CHART
   // ============================================================
 
-  function renderComparison(entries) {
+function renderComparison(entries) {
 
-    const chart = $("comparisonChart");
+  const chart = $("comparisonChart");
 
-    chart.replaceChildren();
+  chart.replaceChildren();
 
-    const max = Math.max(
-      1,
-      ...entries.map(entry => Math.max(0, entry.cost))
-    );
+// Each scenario uses different shades of one colour.
+  const scenarioColors = {
+    "Novated lease": [
+      "#166534", // Dark green
+      "#16A34A", // Green
+      "#4ADE80", // Light green
+      "#86EFAC", // Pale green
+      "#BBF7D0"  // Very light green
+    ],
+  
+    "Car loan": [
+      "#1E40AF", // Dark blue
+      "#2563EB", // Blue
+      "#60A5FA", // Light blue
+      "#93C5FD", // Pale blue
+      "#BFDBFE"  // Very light blue
+    ],
+  
+    "Keep current car": [
+      "#9A3412", // Dark orange
+      "#EA580C", // Orange
+      "#FB923C", // Light orange
+      "#FDBA74", // Pale orange
+      "#FED7AA"  // Very light orange
+    ]
+  };
 
-    entries.forEach(entry => {
+  const max = Math.max(
+    1,
+    ...entries.map(entry =>
+      entry.components.reduce(
+        (sum, component) =>
+          sum + Math.max(0, component.value),
+        0
+      )
+    )
+  );
 
-      const row = document.createElement("div");
-      row.className = "row";
+  entries.forEach(entry => {
 
-      const label = document.createElement("span");
-      label.textContent = entry.label;
+    const row = document.createElement("div");
+    row.className = "row";
 
-      const value = document.createElement("strong");
-      value.textContent = money(entry.cost);
+    const label = document.createElement("strong");
+    label.textContent = entry.label;
 
-      row.append(label, value);
+    const total = document.createElement("strong");
+    total.textContent = money(entry.cost);
 
-      const track = document.createElement("div");
-      track.className = "track";
+    row.append(label, total);
 
-      const fill = document.createElement("div");
-      fill.className = "fill";
+    const stack = document.createElement("div");
+    stack.className = "cost-stack";
 
-      fill.style.width =
-        Math.max(0, entry.cost) / max * 100 + "%";
+    entry.components.forEach((component, index) => {
 
-      fill.style.background = entry.color;
+      if (component.value <= 0) return;
 
-      track.appendChild(fill);
+      const segment = document.createElement("button");
 
-      chart.append(row, track);
+      segment.type = "button";
+      segment.className = "cost-segment";
+
+      // Select a shade based on the scenario and component position.
+      const palette = scenarioColors[entry.label];
+      
+      segment.style.background =
+        palette[index % palette.length];
+
+      segment.style.width =
+        component.value / max * 100 + "%";
+
+      segment.title =
+        component.label + ": " +
+        money(component.value);
+
+      segment.setAttribute(
+        "aria-label",
+        entry.label + ", " +
+        component.label + ", " +
+        money(component.value)
+      );
+
+      const showTooltip = () => {
+
+        show(
+          "costTooltipLabel",
+          entry.label + " · " + component.label
+        );
+
+        show(
+          "costTooltipValue",
+          money(component.value)
+        );
+
+      };
+
+      segment.addEventListener(
+        "mouseenter",
+        showTooltip
+      );
+
+      segment.addEventListener(
+        "focus",
+        showTooltip
+      );
+
+      segment.addEventListener(
+        "click",
+        showTooltip
+      );
+
+      stack.appendChild(segment);
 
     });
 
-    const best = entries.reduce((a, b) =>
-      a.cost <= b.cost ? a : b
-    );
+    chart.append(row, stack);
 
-    show(
-      "bestOption",
-      "Lowest estimated cost: " +
-      best.label +
-      " (" +
-      money(best.cost) +
-      ")"
-    );
+  });
 
-  }
+  const best = entries.reduce(
+    (a, b) => a.cost <= b.cost ? a : b
+  );
+
+  show(
+    "bestOption",
+    "Lowest estimated cost: " +
+    best.label +
+    " (" +
+    money(best.cost) +
+    ")"
+  );
+
+}
 
   // ============================================================
   // 10. DETAILED COST BREAKDOWN
@@ -2034,17 +2178,58 @@ function updateResaleValue() {
       {
         label: "Novated lease",
         cost: finalCosts.lease,
-        color: "#347fc3"
+        components: [
+          {
+            label: "Vehicle / finance",
+            value: annualPackage * years
+          },
+          {
+            label: "Residual payment",
+            value: residual.amount
+          },
+          {
+            label: "Offset interest",
+            value: offset.lease
+          }
+        ]
       },
       {
         label: "Car loan",
         cost: finalCosts.loan,
-        color: "#8964c4"
+        components: [
+          {
+            label: "Vehicle / finance",
+            value: values.price
+          },
+          {
+            label: "Loan interest",
+            value: loan.interest
+          },
+          {
+            label: "Running costs",
+            value: newRunning * years
+          },
+          {
+            label: "Offset interest",
+            value: offset.loan
+          }
+        ]
       },
       {
         label: "Keep current car",
         cost: finalCosts.keep,
-        color: "#159b79"
+        components: [
+          {
+            label: "Depreciation",
+            value:
+              values.currentValue -
+              values.currentResale
+          },
+          {
+            label: "Running costs",
+            value: currentRunning * years
+          }
+        ]
       }
     ];
 
