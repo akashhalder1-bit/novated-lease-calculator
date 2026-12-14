@@ -1066,8 +1066,8 @@ function formatNumberInput(input) {
   ];
 
   const runningDefaults = {
-    new: [1500, 1500, 900, 400, 200, 0, 0],
-    current: [1500, 900, 700, 300, 100, 0, 0]
+    new: [1000, 1500, 900, 200, 200, 0, 0],
+    current: [2000, 1500, 700, 300, 100, 0, 0]
   };
 
   function createRunningCosts(kind, containerId, combined) {
@@ -2196,7 +2196,7 @@ function updateResaleValue() {
   createRunningCosts(
     "new",
     "newRunningCosts",
-    4500
+    3000
   );
 
   createRunningCosts(
