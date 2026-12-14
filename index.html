@@ -349,7 +349,7 @@
           type="number"
           min="0"
           max="10000000"
-          value="120000"
+          value="200000"
         >
 
         <div
@@ -388,8 +388,25 @@
           Use the value supplied by your lease provider where available.
         </p>
 
-        <label for="newResale">Expected future resale value ($)</label>
-        <input id="newResale" type="number" min="0" value="25000">
+        <label for="newResale">
+          Expected future resale value ($)
+        </label>
+        
+        <input
+          id="newResale"
+          type="number"
+          min="0"
+          value="24750"
+        >
+        
+        <div
+          data-choice="resaleMode"
+          data-label="Resale value calculation"
+          data-options="auto:Automatic|manual:Manual"
+          data-default="auto">
+        </div>
+        
+        <p class="muted" id="resaleNote"></p>
 
         <div id="newRunningCosts"></div>
       </details>
@@ -1313,6 +1330,16 @@ function formatNumberInput(input) {
     5: 0.2813
   };
 
+  // Estimated resale value as a proportion of original purchase price.
+// Illustrative Australian passenger vehicle depreciation assumptions.
+const resalePercentages = {
+  1: 0.80,
+  2: 0.70,
+  3: 0.60,
+  4: 0.52,
+  5: 0.45
+};
+
   function calculateResidual(years, base, mode, manual) {
 
     const percentage = residualPercentages[years];
@@ -1327,6 +1354,39 @@ function formatNumberInput(input) {
     };
 
   }
+
+
+// AUTOMATIC VEHICLE RESALE VALUE
+
+
+function updateResaleValue() {
+
+  const years = Number(state.years);
+
+  const percentage = resalePercentages[years];
+
+  const purchasePrice = readNumber("price");
+
+  if (purchasePrice === null) return;
+
+  const estimatedResale = purchasePrice * percentage;
+
+  if (state.resaleMode === "auto") {
+
+    $("newResale").value = estimatedResale.toFixed(0);
+
+  }
+
+  show(
+    "resaleNote",
+    "Estimated resale after " +
+    years +
+    " years: " +
+    (percentage * 100).toFixed(0) +
+    "% of the original purchase price."
+  );
+
+}
 
   // ============================================================
   // 7. CAR LOAN CALCULATION
@@ -1644,6 +1704,7 @@ function formatNumberInput(input) {
   function calculate() {
 
     updateChoiceButtons();
+    updateResaleValue();
 
     updateRunningCostControls("new");
     updateRunningCostControls("current");
