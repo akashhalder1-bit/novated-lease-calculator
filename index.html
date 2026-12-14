@@ -119,6 +119,7 @@
       background: white;
       color: var(--text);
       font: inherit;
+      font-variant-numeric: tabular-nums;
     }
 
     input:focus-visible,
@@ -460,6 +461,75 @@
         </p>
       </details>
 
+      <!-- HOME LOAN OFFSET -->
+
+      <details open>
+        <summary>Home Loan Offset</summary>
+
+        <div
+          data-choice="offset"
+          data-label="Include home loan offset impact?"
+          data-options="off:Off|on:On"
+          data-default="on">
+        </div>
+
+        <div id="offsetSettings" hidden>
+
+          <div
+            data-choice="offsetMode"
+            data-label="Calculation method"
+            data-options="simple:Simple|detailed:Detailed"
+            data-default="simple">
+          </div>
+
+          <label for="mortgageRate">
+            Home loan interest rate (%)
+          </label>
+
+          <input
+            id="mortgageRate"
+            type="number"
+            min="0"
+            max="30"
+            step="0.05"
+            value="5.75"
+          >
+
+          <div id="detailedOffsetSettings" hidden>
+
+            <label for="mortgageBalance">
+              Outstanding mortgage ($)
+            </label>
+
+            <input
+              id="mortgageBalance"
+              type="number"
+              min="0"
+              value="500000"
+            >
+
+            <label for="offsetBalance">
+              Starting offset balance ($)
+            </label>
+
+            <input
+              id="offsetBalance"
+              type="number"
+              min="0"
+              value="50000"
+            >
+
+          </div>
+
+          <p class="muted">
+            Simple mode assumes the full incremental cash balance
+            can offset mortgage interest. Detailed mode applies
+            mortgage and offset balance limits.
+          </p>
+
+        </div>
+      </details>
+
       <!-- CAR LOAN -->
 
       <details>
@@ -523,75 +593,6 @@
           Assumes the current vehicle has no outstanding finance.
           If replaced, it is sold at its current market value.
         </p>
-      </details>
-
-      <!-- HOME LOAN OFFSET -->
-
-      <details open>
-        <summary>Home Loan Offset</summary>
-
-        <div
-          data-choice="offset"
-          data-label="Include home loan offset impact?"
-          data-options="off:Off|on:On"
-          data-default="off">
-        </div>
-
-        <div id="offsetSettings" hidden>
-
-          <div
-            data-choice="offsetMode"
-            data-label="Calculation method"
-            data-options="simple:Simple|detailed:Detailed"
-            data-default="simple">
-          </div>
-
-          <label for="mortgageRate">
-            Home loan interest rate (%)
-          </label>
-
-          <input
-            id="mortgageRate"
-            type="number"
-            min="0"
-            max="30"
-            step="0.05"
-            value="5.75"
-          >
-
-          <div id="detailedOffsetSettings" hidden>
-
-            <label for="mortgageBalance">
-              Outstanding mortgage ($)
-            </label>
-
-            <input
-              id="mortgageBalance"
-              type="number"
-              min="0"
-              value="500000"
-            >
-
-            <label for="offsetBalance">
-              Starting offset balance ($)
-            </label>
-
-            <input
-              id="offsetBalance"
-              type="number"
-              min="0"
-              value="50000"
-            >
-
-          </div>
-
-          <p class="muted">
-            Simple mode assumes the full incremental cash balance
-            can offset mortgage interest. Detailed mode applies
-            mortgage and offset balance limits.
-          </p>
-
-        </div>
       </details>
 
     </section>
@@ -908,33 +909,58 @@
     $(id).textContent = value;
   }
 
-  function readNumber(id) {
-    const element = $(id);
+function readNumber(id) {
 
-    if (!element) return null;
+  const element = $(id);
 
-    const raw = element.value.trim();
-    const value = Number(raw);
+  if (!element) return null;
 
-    const min = element.min === ""
-      ? 0
-      : Number(element.min);
+  // Remove thousands separators before calculation.
+  const raw = element.value.replace(/,/g, "").trim();
 
-    const max = element.max === ""
-      ? 100000000
-      : Number(element.max);
+  const value = Number(raw);
 
-    if (
-      raw === "" ||
-      !Number.isFinite(value) ||
-      value < min ||
-      value > max
-    ) {
-      return null;
-    }
+  const min = element.hasAttribute("min")
+    ? Number(element.getAttribute("min"))
+    : 0;
+  
+  const max = element.hasAttribute("max")
+    ? Number(element.getAttribute("max"))
+    : 100000000;
 
-    return value;
+  if (
+    raw === "" ||
+    !Number.isFinite(value) ||
+    value < min ||
+    value > max
+  ) {
+    return null;
   }
+
+  return value;
+}
+
+  // Format numerical inputs with thousands separators.
+function formatNumberInput(input) {
+
+  const raw = input.value.replace(/,/g, "").trim();
+
+  if (raw === "") return;
+
+  const value = Number(raw);
+
+  if (!Number.isFinite(value)) return;
+
+  const decimals = raw.includes(".")
+    ? Math.min(raw.split(".")[1].length, 6)
+    : 0;
+
+  input.value = value.toLocaleString("en-AU", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+
+}
 
   // ============================================================
   // 2. SEGMENTED BUTTON CONTROLS
@@ -2118,11 +2144,29 @@
     3500
   );
 
-  document.querySelectorAll("input").forEach(input => {
+document.querySelectorAll("input").forEach(input => {
 
+  // Convert number inputs to text so commas can be displayed.
+  if (input.type === "number") {
+
+    input.type = "text";
+    input.inputMode = "decimal";
+
+    // Format the initial value.
+    formatNumberInput(input);
+
+    // Calculate using the unformatted value while typing.
     input.addEventListener("input", calculate);
 
-  });
+    // Apply thousands separators when leaving the field.
+    input.addEventListener("blur", () => {
+      formatNumberInput(input);
+      calculate();
+    });
+
+  }
+
+});
 
   calculate();
 
