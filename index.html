@@ -1517,9 +1517,11 @@ function updateResaleValue() {
   const estimatedResale = purchasePrice * percentage;
 
   if (state.resaleMode === "auto") {
-
+  
     $("newResale").value = estimatedResale.toFixed(0);
-
+  
+    formatNumberInput($("newResale"));
+  
   }
 
   show(
@@ -1744,180 +1746,178 @@ function updateResaleValue() {
       Display each scenario's final net economic cost as a
       proportional horizontal bar.
     
-      Hovering, clicking or focusing a bar displays the
-      underlying cost components, including expenses,
-      tax savings, resale values and offset adjustments.
+      Hovering, clicking or focusing a bar displays its
+      complete cost breakdown.
     
-      Bar lengths always represent the final calculated cost,
-      not the sum of gross expenses.
+      Bar lengths represent net economic costs rather than
+      gross expenses.
     */
     
-    function renderComparison(entri*s) {
+    function renderComparison(entries) {
     
-      const chart = $("compariso*Chart");
+      const chart = $("comparisonChart");
     
-      chart.replaceChildren(*;
+      chart.replaceChildren();
     
-      // --------------------------*-------------------------------
-      */ Scenario colours
-      // ----------*----------------------------------*------------
+      // ----------------------------------------------------------
+      // Scenario colours
+      // ----------------------------------------------------------
     
-      const scenarioColo*s = {
-        "Novated lease": "#16A34*",
+      const scenarioColors = {
+        "Novated lease": "#16A34A",
         "Car loan": "#2563EB",
-        *Keep current car": "#EA580C"
+        "Keep current car": "#EA580C"
       };
-    *  // -----------------------------*----------------------------
-      // *etermine chart scale using NET eco*omic costs
-      // ------------------*----------------------------------*----
+    
+      // ----------------------------------------------------------
+      // Scale bars using final net economic costs
+      // ----------------------------------------------------------
     
       const maxCost = Math.max(
-    *   1,
-        ...entries.map(entry => *ath.max(0, entry.cost))
+        1,
+        ...entries.map(entry => Math.max(0, entry.cost))
       );
     
-      //*----------------------------------*-----------------------
-      // Displ*y the detailed breakdown for a sel*cted scenario
-      // ---------------*----------------------------------*-------
+      // ----------------------------------------------------------
+      // Display the selected scenario's cost breakdown
+      // ----------------------------------------------------------
     
-      function showBreakdown(*ntry) {
+      function showBreakdown(entry) {
     
-        show("costTooltipTitl*", entry.label);
+        show("costTooltipTitle", entry.label);
     
-        const contai*er = $("costTooltipRows");
+        const container = $("costTooltipRows");
     
-        co*tainer.replaceChildren();
+        container.replaceChildren();
     
-        ent*y.components.forEach(component => *
+        entry.components.forEach(component => {
     
-          const row = document.creat*Element("div");
-          row.classNam* = "row";
+          const row = document.createElement("div");
+          row.className = "row";
     
-          const label = doc*ment.createElement("span");
-          *abel.textContent = component.label*
+          const label = document.createElement("span");
+          label.textContent = component.label;
     
-          const amount = document.cr*ateElement("strong");
+          const amount = document.createElement("strong");
     
-          amoun*.textContent =
-            (component.*alue < 0 ? "−" : "") +
-            mon*y(Math.abs(component.value));
+          amount.textContent =
+            (component.value < 0 ? "−" : "") +
+            money(Math.abs(component.value));
     
-       *  // Highlight savings and credits*in green.
-          if (component.valu* < 0) {
-            amount.classList.a*d("credit");
+          // Highlight savings and credits.
+          if (component.value < 0) {
+            amount.classList.add("credit");
           }
     
-          row.ap*end(label, amount);
+          row.append(label, amount);
     
-          contain*r.appendChild(row);
+          container.appendChild(row);
     
         });
     
-        */ Display the final net economic c*st.
+        // Final net economic cost.
         show(
-          "costTooltipTo*al",
+          "costTooltipTotal",
           money(entry.cost)
-        )*
+        );
     
-        // Highlight the selected ba*.
-        chart.querySelectorAll(".com*arison-bar").forEach(bar => {
+        // Highlight the selected scenario.
+        chart.querySelectorAll(".comparison-bar").forEach(bar => {
     
-       *  bar.setAttribute(
-            "aria-*ressed",
-            String(bar.datase*.scenario === entry.label)
-          )*
+          bar.setAttribute(
+            "aria-pressed",
+            String(bar.dataset.scenario === entry.label)
+          );
     
         });
     
       }
     
-      // -------------*----------------------------------*---------
-      // Create one proporti*nal bar per scenario
-      // --------*----------------------------------*--------------
+      // ----------------------------------------------------------
+      // Create one proportional bar per scenario
+      // ----------------------------------------------------------
     
-      entries.forEach(*ntry => {
+      entries.forEach(entry => {
     
-        const item = docume*t.createElement("div");
-        item.c*assName = "comparison-item";
+        const item = document.createElement("div");
+        item.className = "comparison-item";
     
-        */ Scenario label and total.
-        co*st heading = document.createElemen*("div");
-        heading.className = "*omparison-heading";
+        // Scenario label and total.
+        const heading = document.createElement("div");
+        heading.className = "comparison-heading";
     
-        const lab*l = document.createElement("strong*);
-        label.textContent = entry.l*bel;
+        const label = document.createElement("strong");
+        label.textContent = entry.label;
     
-        const total = document.c*eateElement("strong");
-        total.t*xtContent = money(entry.cost);
+        const total = document.createElement("strong");
+        total.textContent = money(entry.cost);
     
-      * heading.append(label, total);
+        heading.append(label, total);
     
-      * // Full-width track.
-        const ba* = document.createElement("button"*;
+        // Create the full-width bar.
+        const bar = document.createElement("button");
     
         bar.type = "button";
-        ba*.className = "comparison-bar";
+        bar.className = "comparison-bar";
     
-      * bar.dataset.scenario = entry.labe*;
+        bar.dataset.scenario = entry.label;
+    
+        bar.setAttribute("aria-pressed", "false");
     
         bar.setAttribute(
-          "ar*a-pressed",
-          "false"
+          "aria-label",
+          entry.label +
+          ": " +
+          money(entry.cost) +
+          ". View detailed cost breakdown."
         );
     
-    *   bar.setAttribute(
-          "aria-l*bel",
-          entry.label +
-          ":*" +
-          money(entry.cost) +
-        * ". View detailed cost breakdown."*    );
+        // Coloured portion represents the net economic cost.
+        const fill = document.createElement("span");
     
-        // Coloured portion re*resents the net cost.
-        const fi*l = document.createElement("span")*
-    
-        fill.className = "comparison*fill";
+        fill.className = "comparison-fill";
     
         const percentage =
-       *  Math.max(0, entry.cost) / maxCos* * 100;
+          Math.max(0, entry.cost) / maxCost * 100;
     
-        fill.style.width = pe*centage + "%";
+        fill.style.width = percentage + "%";
     
-        fill.style.bac*ground =
+        fill.style.background =
           scenarioColors[entry.label] || "#64748b";
     
-        bar.app*ndChild(fill);
+        bar.appendChild(fill);
     
-        // -----------*----------------------------------*---------
-        // Interaction: hove*, keyboard focus and mobile tap
-      * // ------------------------------*-------------------------
+        // --------------------------------------------------------
+        // Hover, keyboard focus and mobile tap interactions
+        // --------------------------------------------------------
     
-        con*t selectScenario = () => {
-          s*owBreakdown(entry);
+        const selectScenario = () => {
+          showBreakdown(entry);
         };
     
-        ba*.addEventListener(
-          "mouseent*r",
+        bar.addEventListener(
+          "mouseenter",
           selectScenario
         );
     
-     *  bar.addEventListener(
-          "foc*s",
+        bar.addEventListener(
+          "focus",
           selectScenario
         );
     
-     *  bar.addEventListener(
-          "cli*k",
+        bar.addEventListener(
+          "click",
           selectScenario
         );
     
-     *  item.append(heading, bar);
+        item.append(heading, bar);
     
-        *hart.appendChild(item);
+        chart.appendChild(item);
     
       });
     
-      */ --------------------------------*-------------------------
-      // Ide*tify the lowest net economic cost
+      // ----------------------------------------------------------
+      // Identify the lowest net economic cost
       // ----------------------------------------------------------
     
       const best = entries.reduce(
@@ -1934,13 +1934,11 @@ function updateResaleValue() {
       );
     
       // ----------------------------------------------------------
-      // Show the lowest-cost scenario initially
+      // Display the cheapest scenario initially
       // ----------------------------------------------------------
     
       if (entries.length > 0) {
-    
         showBreakdown(best);
-    
       }
     
     }
@@ -2622,6 +2620,15 @@ document.querySelectorAll("input").forEach(input => {
       calculate();
     });
 
+  }
+
+});
+
+  // Switch to manual resale mode when the user edits the value.
+$("newResale").addEventListener("input", () => {
+
+  if (state.resaleMode === "auto") {
+    state.resaleMode = "manual";
   }
 
 });
