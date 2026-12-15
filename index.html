@@ -24,53 +24,124 @@
       box-sizing: border-box;
     }
 
-    /* Stacked cost comparison chart */
+/* ============================================================
+   NET COST COMPARISON CHART
+   ============================================================ */
 
-    .cost-stack {
-      display: flex;
-      height: 34px;
-      background: #e2e8f0;
-      border-radius: 7px;
-      overflow: hidden;
-      margin-bottom: 18px;
-    }
-    
-    .cost-segment {
-      height: 100%;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      transition: filter 0.15s;
-    }
-    
-    .cost-segment:hover,
-    .cost-segment:focus-visible {
-      filter: brightness(0.85);
-      outline: 2px solid currentColor;
-      outline-offset: -2px;
-    }
-    
-    .cost-tooltip {
-      background: var(--primary-light);
-      border-radius: 9px;
-      padding: 13px;
-      margin-top: 12px;
-      font-size: 13px;
-    }
-    
-    .cost-tooltip strong {
-      display: block;
-      font-size: 19px;
-      margin-top: 5px;
-    }
-    
-    .cost-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 15px;
-      font-size: 12px;
-    }
+/* Each scenario displays one bar representing its net cost. */
+
+.comparison-item {
+  margin: 18px 0;
+}
+
+.comparison-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.comparison-heading strong {
+  text-align: right;
+}
+
+/* Full-width background track. */
+
+.comparison-bar {
+  display: block;
+  width: 100%;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: #e2e8f0;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+}
+
+/* Coloured portion represents the final net economic cost. */
+
+.comparison-fill {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  transition: width 0.2s ease;
+}
+
+.comparison-bar:hover .comparison-fill,
+.comparison-bar:focus-visible .comparison-fill {
+  filter: brightness(0.85);
+}
+
+.comparison-bar:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+/* Breakdown displayed when a scenario is selected. */
+
+.cost-tooltip {
+  background: var(--primary-light);
+  border-radius: 9px;
+  padding: 14px;
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+.cost-tooltip h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.cost-tooltip .row {
+  padding: 8px 0;
+}
+
+.cost-tooltip .row strong {
+  font-size: 13px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Credits such as tax savings and resale proceeds. */
+
+.cost-tooltip .credit {
+  color: var(--green);
+}
+
+/* Final calculated total. */
+
+.cost-tooltip .tooltip-total {
+  border-top: 2px solid var(--border);
+  border-bottom: none;
+  margin-top: 10px;
+  padding-top: 13px;
+  font-weight: 750;
+}
+
+.cost-tooltip .tooltip-total strong {
+  font-size: 17px;
+}
+
+/* Selected scenario indicator. */
+
+.comparison-bar[aria-pressed="true"] {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* Dark theme. */
+
+@media (prefers-color-scheme: dark) {
+
+  .comparison-bar {
+    background: #334155;
+  }
+
+}
 
 
     body {
@@ -437,6 +508,16 @@
           Use the value supplied by your lease provider where available.
         </p>
 
+              
+        <div
+          data-choice="resaleMode"
+          data-label="Resale value calculation"
+          data-options="auto:Automatic|manual:Manual"
+          data-default="auto">
+        </div>
+        
+        <p class="muted" id="resaleNote"></p>
+
         <label for="newResale">
           Expected future resale value ($)
         </label>
@@ -447,15 +528,6 @@
           min="0"
           value="24750"
         >
-        
-        <div
-          data-choice="resaleMode"
-          data-label="Resale value calculation"
-          data-options="auto:Automatic|manual:Manual"
-          data-default="auto">
-        </div>
-        
-        <p class="muted" id="resaleNote"></p>
 
         <div id="newRunningCosts"></div>
       </details>
@@ -764,13 +836,27 @@
 
         <div id="comparisonChart"></div>
 
-        <div class="cost-tooltip" aria-live="polite">
-
-          <span id="costTooltipLabel">
-            Hover over a cost component to see its value
-          </span>
+        <!-- Interactive scenario cost breakdown -->
         
-          <strong id="costTooltipValue"></strong>
+        <div
+          class="cost-tooltip"
+          id="costTooltip"
+          aria-live="polite"
+        >
+        
+          <h3 id="costTooltipTitle">
+            Cost Breakdown
+          </h3>
+        
+          <div id="costTooltipRows"></div>
+        
+          <div class="row tooltip-total">
+        
+            <span>Net economic cost</span>
+        
+            <strong id="costTooltipTotal"></strong>
+        
+          </div>
         
         </div>
 
@@ -1649,150 +1735,215 @@ function updateResaleValue() {
 
   }
 
+
   // ============================================================
   // 9. COST COMPARISON CHART
   // ============================================================
-
-function renderComparison(entries) {
-
-  const chart = $("comparisonChart");
-
-  chart.replaceChildren();
-
-// Each scenario uses different shades of one colour.
-  const scenarioColors = {
-    "Novated lease": [
-      "#166534", // Dark green
-      "#16A34A", // Green
-      "#4ADE80", // Light green
-      "#86EFAC", // Pale green
-      "#BBF7D0"  // Very light green
-    ],
-  
-    "Car loan": [
-      "#1E40AF", // Dark blue
-      "#2563EB", // Blue
-      "#60A5FA", // Light blue
-      "#93C5FD", // Pale blue
-      "#BFDBFE"  // Very light blue
-    ],
-  
-    "Keep current car": [
-      "#9A3412", // Dark orange
-      "#EA580C", // Orange
-      "#FB923C", // Light orange
-      "#FDBA74", // Pale orange
-      "#FED7AA"  // Very light orange
-    ]
-  };
-
-  const max = Math.max(
-    1,
-    ...entries.map(entry =>
-      entry.components.reduce(
-        (sum, component) =>
-          sum + Math.max(0, component.value),
-        0
-      )
-    )
-  );
-
-  entries.forEach(entry => {
-
-    const row = document.createElement("div");
-    row.className = "row";
-
-    const label = document.createElement("strong");
-    label.textContent = entry.label;
-
-    const total = document.createElement("strong");
-    total.textContent = money(entry.cost);
-
-    row.append(label, total);
-
-    const stack = document.createElement("div");
-    stack.className = "cost-stack";
-
-    entry.components.forEach((component, index) => {
-
-      if (component.value <= 0) return;
-
-      const segment = document.createElement("button");
-
-      segment.type = "button";
-      segment.className = "cost-segment";
-
-      // Select a shade based on the scenario and component position.
-      const palette = scenarioColors[entry.label];
-      
-      segment.style.background =
-        palette[index % palette.length];
-
-      segment.style.width =
-        component.value / max * 100 + "%";
-
-      segment.title =
-        component.label + ": " +
-        money(component.value);
-
-      segment.setAttribute(
-        "aria-label",
-        entry.label + ", " +
-        component.label + ", " +
-        money(component.value)
-      );
-
-      const showTooltip = () => {
-
-        show(
-          "costTooltipLabel",
-          entry.label + " · " + component.label
-        );
-
-        show(
-          "costTooltipValue",
-          money(component.value)
-        );
-
+    
+    /*
+      Display each scenario's final net economic cost as a
+      proportional horizontal bar.
+    
+      Hovering, clicking or focusing a bar displays the
+      underlying cost components, including expenses,
+      tax savings, resale values and offset adjustments.
+    
+      Bar lengths always represent the final calculated cost,
+      not the sum of gross expenses.
+    */
+    
+    function renderComparison(entri*s) {
+    
+      const chart = $("compariso*Chart");
+    
+      chart.replaceChildren(*;
+    
+      // --------------------------*-------------------------------
+      */ Scenario colours
+      // ----------*----------------------------------*------------
+    
+      const scenarioColo*s = {
+        "Novated lease": "#16A34*",
+        "Car loan": "#2563EB",
+        *Keep current car": "#EA580C"
       };
-
-      segment.addEventListener(
-        "mouseenter",
-        showTooltip
+    *  // -----------------------------*----------------------------
+      // *etermine chart scale using NET eco*omic costs
+      // ------------------*----------------------------------*----
+    
+      const maxCost = Math.max(
+    *   1,
+        ...entries.map(entry => *ath.max(0, entry.cost))
       );
-
-      segment.addEventListener(
-        "focus",
-        showTooltip
+    
+      //*----------------------------------*-----------------------
+      // Displ*y the detailed breakdown for a sel*cted scenario
+      // ---------------*----------------------------------*-------
+    
+      function showBreakdown(*ntry) {
+    
+        show("costTooltipTitl*", entry.label);
+    
+        const contai*er = $("costTooltipRows");
+    
+        co*tainer.replaceChildren();
+    
+        ent*y.components.forEach(component => *
+    
+          const row = document.creat*Element("div");
+          row.classNam* = "row";
+    
+          const label = doc*ment.createElement("span");
+          *abel.textContent = component.label*
+    
+          const amount = document.cr*ateElement("strong");
+    
+          amoun*.textContent =
+            (component.*alue < 0 ? "−" : "") +
+            mon*y(Math.abs(component.value));
+    
+       *  // Highlight savings and credits*in green.
+          if (component.valu* < 0) {
+            amount.classList.a*d("credit");
+          }
+    
+          row.ap*end(label, amount);
+    
+          contain*r.appendChild(row);
+    
+        });
+    
+        */ Display the final net economic c*st.
+        show(
+          "costTooltipTo*al",
+          money(entry.cost)
+        )*
+    
+        // Highlight the selected ba*.
+        chart.querySelectorAll(".com*arison-bar").forEach(bar => {
+    
+       *  bar.setAttribute(
+            "aria-*ressed",
+            String(bar.datase*.scenario === entry.label)
+          )*
+    
+        });
+    
+      }
+    
+      // -------------*----------------------------------*---------
+      // Create one proporti*nal bar per scenario
+      // --------*----------------------------------*--------------
+    
+      entries.forEach(*ntry => {
+    
+        const item = docume*t.createElement("div");
+        item.c*assName = "comparison-item";
+    
+        */ Scenario label and total.
+        co*st heading = document.createElemen*("div");
+        heading.className = "*omparison-heading";
+    
+        const lab*l = document.createElement("strong*);
+        label.textContent = entry.l*bel;
+    
+        const total = document.c*eateElement("strong");
+        total.t*xtContent = money(entry.cost);
+    
+      * heading.append(label, total);
+    
+      * // Full-width track.
+        const ba* = document.createElement("button"*;
+    
+        bar.type = "button";
+        ba*.className = "comparison-bar";
+    
+      * bar.dataset.scenario = entry.labe*;
+    
+        bar.setAttribute(
+          "ar*a-pressed",
+          "false"
+        );
+    
+    *   bar.setAttribute(
+          "aria-l*bel",
+          entry.label +
+          ":*" +
+          money(entry.cost) +
+        * ". View detailed cost breakdown."*    );
+    
+        // Coloured portion re*resents the net cost.
+        const fi*l = document.createElement("span")*
+    
+        fill.className = "comparison*fill";
+    
+        const percentage =
+       *  Math.max(0, entry.cost) / maxCos* * 100;
+    
+        fill.style.width = pe*centage + "%";
+    
+        fill.style.bac*ground =
+          scenarioColors[entry.label] || "#64748b";
+    
+        bar.app*ndChild(fill);
+    
+        // -----------*----------------------------------*---------
+        // Interaction: hove*, keyboard focus and mobile tap
+      * // ------------------------------*-------------------------
+    
+        con*t selectScenario = () => {
+          s*owBreakdown(entry);
+        };
+    
+        ba*.addEventListener(
+          "mouseent*r",
+          selectScenario
+        );
+    
+     *  bar.addEventListener(
+          "foc*s",
+          selectScenario
+        );
+    
+     *  bar.addEventListener(
+          "cli*k",
+          selectScenario
+        );
+    
+     *  item.append(heading, bar);
+    
+        *hart.appendChild(item);
+    
+      });
+    
+      */ --------------------------------*-------------------------
+      // Ide*tify the lowest net economic cost
+      // ----------------------------------------------------------
+    
+      const best = entries.reduce(
+        (a, b) => a.cost <= b.cost ? a : b
       );
-
-      segment.addEventListener(
-        "click",
-        showTooltip
+    
+      show(
+        "bestOption",
+        "Lowest estimated cost: " +
+        best.label +
+        " (" +
+        money(best.cost) +
+        ")"
       );
-
-      stack.appendChild(segment);
-
-    });
-
-    chart.append(row, stack);
-
-  });
-
-  const best = entries.reduce(
-    (a, b) => a.cost <= b.cost ? a : b
-  );
-
-  show(
-    "bestOption",
-    "Lowest estimated cost: " +
-    best.label +
-    " (" +
-    money(best.cost) +
-    ")"
-  );
-
-}
+    
+      // ----------------------------------------------------------
+      // Show the lowest-cost scenario initially
+      // ----------------------------------------------------------
+    
+      if (entries.length > 0) {
+    
+        showBreakdown(best);
+    
+      }
+    
+    }
 
   // ============================================================
   // 10. DETAILED COST BREAKDOWN
@@ -2174,63 +2325,124 @@ function renderComparison(entries) {
       keep: keepCost + offset.keep
     };
 
+    // ----------------------------------------------------------
+    // Chart data: net costs and their complete breakdowns
+    // ----------------------------------------------------------
+    
     const entries = [
+    
+      // --------------------------------------------------------
+      // Novated lease
+      // --------------------------------------------------------
+    
       {
         label: "Novated lease",
+    
         cost: finalCosts.lease,
+    
         components: [
+    
           {
-            label: "Vehicle / finance",
+            label: "Gross lease payroll deductions",
             value: annualPackage * years
           },
+    
+          {
+            label: "Income tax and Medicare savings",
+            value: -lease.taxSavings * years
+          },
+    
           {
             label: "Residual payment",
             value: residual.amount
           },
+    
           {
-            label: "Offset interest",
+            label: "Future vehicle resale value",
+            value: -values.newResale
+          },
+    
+          {
+            label: "Mortgage interest adjustment",
             value: offset.lease
           }
+    
         ]
       },
+    
+      // --------------------------------------------------------
+      // Car loan
+      // --------------------------------------------------------
+    
       {
         label: "Car loan",
+    
         cost: finalCosts.loan,
+    
         components: [
+    
           {
-            label: "Vehicle / finance",
+            label: "Vehicle purchase price",
             value: values.price
           },
+    
           {
             label: "Loan interest",
             value: loan.interest
           },
+    
           {
             label: "Running costs",
             value: newRunning * years
           },
+    
           {
-            label: "Offset interest",
+            label: "Future vehicle resale value",
+            value: -values.newResale
+          },
+    
+          {
+            label: "Mortgage interest adjustment",
             value: offset.loan
           }
+    
         ]
       },
+    
+      // --------------------------------------------------------
+      // Keep current car
+      // --------------------------------------------------------
+    
       {
         label: "Keep current car",
+    
         cost: finalCosts.keep,
+    
         components: [
+    
           {
-            label: "Depreciation",
-            value:
-              values.currentValue -
-              values.currentResale
+            label: "Current vehicle market value (opportunity cost)",
+            value: values.currentValue
           },
+    
+          {
+            label: "Future vehicle resale value",
+            value: -values.currentResale
+          },
+    
           {
             label: "Running costs",
             value: currentRunning * years
+          },
+    
+          {
+            label: "Mortgage interest adjustment",
+            value: offset.keep
           }
+    
         ]
       }
+    
     ];
 
     show(
