@@ -529,7 +529,7 @@
           value="24750"
         >
 
-        <div id="newRunningCosts"></div>
+
       </details>
 
       <!-- NOVATED LEASE -->
@@ -560,6 +560,38 @@
           Do not enter the provider's estimated take-home-pay reduction.
           Running costs are assumed to be included in this quote.
         </p>
+
+        <!-- NOVATED LEASE RUNNING COSTS -->
+
+        <div class="lease-running-costs">
+        
+          <h3>Running Costs</h3>
+        
+          <div
+            data-choice="runningIncluded"
+            data-label="Are running costs included in the lease quote?"
+            data-options="yes:Yes|no:No"
+            data-default="yes">
+          </div>
+        
+          <div id="newRunningCosts"></div>
+        
+          <div
+            data-choice="runningTax"
+            data-label="Running cost tax treatment"
+            data-options="pre:Pre-tax|post:Post-tax"
+            data-default="pre">
+          </div>
+        
+          <p class="muted">
+            If running costs are included in your quote, they will
+            not be added again. If excluded, the calculator adds
+            them according to the selected tax treatment.
+        
+            For non-exempt vehicles, automatic ECM is also applied.
+          </p>
+        
+        </div>
 
         <label for="residualBase">
           Residual calculation base ($)
@@ -1357,6 +1389,55 @@ function formatNumberInput(input) {
 
   }
 
+      // ============================================================
+    // NOVATED LEASE RUNNING COST ALLOCATION
+    // ============================================================
+    
+    /*
+      Determine how running costs affect the lease package.
+    
+      Included costs are not added again.
+    
+      Excluded costs are added to the annual package.
+    
+      Post-tax running costs are allocated to post-tax
+      contributions before applying any additional ECM.
+    */
+    
+    function calculateRunningCostAllocation(
+      annualQuote,
+      annualRunning,
+      included,
+      taxTreatment
+    ) {
+    
+      const runningPreTax =
+        taxTreatment === "pre"
+          ? annualRunning
+          : 0;
+    
+      const runningPostTax =
+        taxTreatment === "post"
+          ? annualRunning
+          : 0;
+    
+      const additionalRunning =
+        included === "yes"
+          ? 0
+          : annualRunning;
+    
+      const totalPackage =
+        annualQuote + additionalRunning;
+    
+      return {
+        totalPackage,
+        runningPreTax,
+        runningPostTax,
+        additionalRunning
+      };
+    
+    }
+
   // ============================================================
   // 4. AUSTRALIAN INCOME TAX
   // ============================================================
@@ -1402,66 +1483,85 @@ function formatNumberInput(input) {
   // 5. NOVATED LEASE FBT AND ECM
   // ============================================================
 
-  function calculateLeaseTax(
-    salary,
-    annualPackage,
-    vehicleType,
-    fbtBase
-  ) {
-
-    const exempt = vehicleType === "EV";
-
-    // Simplified statutory formula.
-    const statutoryValue = exempt
-      ? 0
-      : fbtBase * 0.20;
-
-    // Allocate available package funds to ECM first.
-    const postTax = Math.min(
+      // ============================================================
+    // NOVATED LEASE TAX, FBT AND RUNNING COST ALLOCATION
+    // ============================================================
+    
+    function calculateLeaseTax(
+      salary,
       annualPackage,
-      statutoryValue
-    );
-
-    const preTax = annualPackage - postTax;
-
-    const ecmShortfall = Math.max(
-      0,
-      statutoryValue - postTax
-    );
-
-    const taxableSalary = Math.max(
-      0,
-      salary - preTax
-    );
-
-    const taxBefore = totalTax(salary);
-    const taxAfter = totalTax(taxableSalary);
-
-    const taxSavings = taxBefore - taxAfter;
-
-    const takeHomeBefore = salary - taxBefore;
-
-    const takeHomeAfter =
-      salary - annualPackage - taxAfter;
-
-    const effectiveAnnual =
-      takeHomeBefore - takeHomeAfter;
-
-    return {
-      exempt,
-      statutoryValue,
-      preTax,
-      postTax,
-      ecmShortfall,
-      taxableSalary,
-      taxSavings,
-      takeHomeBefore,
-      takeHomeAfter,
-      effectiveAnnual,
-      effectiveFortnightly: effectiveAnnual / 26
-    };
-
-  }
+      vehicleType,
+      fbtBase,
+      runningPostTax
+    ) {
+    
+      const exempt = vehicleType === "EV";
+    
+      // Statutory FBT taxable value before employee contributions.
+      const statutoryValue = exempt
+        ? 0
+        : fbtBase * 0.20;
+    
+      // Running costs designated post-tax are allocated first.
+      const allocatedRunningPostTax = Math.min(
+        annualPackage,
+        runningPostTax
+      );
+    
+      // Additional ECM required after post-tax running costs.
+      const additionalECM = exempt
+        ? 0
+        : Math.max(
+            0,
+            statutoryValue - allocatedRunningPostTax
+          );
+    
+      // Total post-tax contribution cannot exceed the package.
+      const postTax = Math.min(
+        annualPackage,
+        allocatedRunningPostTax + additionalECM
+      );
+    
+      const preTax = annualPackage - postTax;
+    
+      // Any FBT taxable value not offset by employee contributions.
+      const ecmShortfall = exempt
+        ? 0
+        : Math.max(0, statutoryValue - postTax);
+    
+      const taxableSalary = Math.max(
+        0,
+        salary - preTax
+      );
+    
+      const taxBefore = totalTax(salary);
+      const taxAfter = totalTax(taxableSalary);
+    
+      const taxSavings = taxBefore - taxAfter;
+    
+      const takeHomeBefore = salary - taxBefore;
+    
+      const takeHomeAfter =
+        salary - annualPackage - taxAfter;
+    
+      const effectiveAnnual =
+        takeHomeBefore - takeHomeAfter;
+    
+      return {
+        exempt,
+        statutoryValue,
+        preTax,
+        postTax,
+        ecmShortfall,
+        taxableSalary,
+        taxSavings,
+        takeHomeBefore,
+        takeHomeAfter,
+        effectiveAnnual,
+        effectiveFortnightly: effectiveAnnual / 26
+      };
+    
+    }
 
   // ============================================================
   // 6. LEASE RESIDUAL CALCULATION
@@ -2098,14 +2198,28 @@ function updateResaleValue() {
     // Lease tax and FBT
     // ----------------------------------------------------------
 
-    const annualPackage =
+    // Convert the quoted payment to an annual amount.
+    const annualQuote =
       values.leaseQuote * Number(state.frequency);
-
+    
+    // Determine whether running costs are included or additional.
+    const runningAllocation = calculateRunningCostAllocation(
+      annualQuote,
+      newRunning,
+      state.runningIncluded,
+      state.runningTax
+    );
+    
+    // Total annual lease package including any additional costs.
+    const annualPackage = runningAllocation.totalPackage;
+    
+    // Allocate deductions between pre-tax and post-tax.
     const lease = calculateLeaseTax(
       values.salary,
       annualPackage,
       state.vehicle,
-      values.fbtBase
+      values.fbtBase,
+      runningAllocation.runningPostTax
     );
 
     show("takeHomeBefore", money(lease.takeHomeBefore));
