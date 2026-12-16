@@ -558,7 +558,7 @@
         <p class="muted">
           Enter the combined pre-tax and post-tax payroll deduction.
           Do not enter the provider's estimated take-home-pay reduction.
-          Running costs are assumed to be included in this quote.
+          Select below if running costs should be seperate.
         </p>
 
         <!-- NOVATED LEASE RUNNING COSTS -->
@@ -574,21 +574,26 @@
             data-default="yes">
           </div>
         
-          <div id="newRunningCosts"></div>
-        
-          <div
-            data-choice="runningTax"
-            data-label="Running cost tax treatment"
-            data-options="pre:Pre-tax|post:Post-tax"
-            data-default="pre">
+          <!-- Additional running costs (only shown when excluded from quote) -->
+          
+          <div id="additionalRunningCosts" hidden>
+          
+            <div id="newRunningCosts"></div>
+          
+            <div
+              data-choice="runningTax"
+              data-label="Running cost tax treatment"
+              data-options="pre:Pre-tax|post:Post-tax"
+              data-default="pre">
+            </div>
+          
           </div>
         
           <p class="muted">
-            If running costs are included in your quote, they will
-            not be added again. If excluded, the calculator adds
-            them according to the selected tax treatment.
-        
-            For non-exempt vehicles, automatic ECM is also applied.
+            If running costs are included in your lease quote, 
+            no additional expenses are added. Otherwise, enter 
+            your estimated annual running costs and select whether 
+            they are paid pre-tax or post-tax.
           </p>
         
         </div>
@@ -2097,6 +2102,13 @@ function updateResaleValue() {
   function calculate() {
 
     updateChoiceButtons();
+
+    // Show additional running-cost inputs only when
+    // running costs are excluded from the lease quote.
+    $("additionalRunningCosts").hidden =
+      state.runningIncluded === "yes";
+
+    
     updateResaleValue();
 
     updateRunningCostControls("new");
