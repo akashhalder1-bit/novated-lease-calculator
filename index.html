@@ -501,11 +501,13 @@
         <input id="price" type="number" min="0" value="72000">
 
         <label for="fbtBase">FBT base value ($)</label>
-        <input id="fbtBase" type="number" min="0" value="65000">
+        <input id="fbtBase" type="number" min="0" value="69000">
 
         <p class="muted">
-          The FBT base value may differ from the drive-away price.
-          Use the value supplied by your lease provider where available.
+          The FBT base value defaults to the drive-away price
+          less $3,000 in estimated on-road costs.
+          Actual FBT base values may differ.
+          Use your lease provider's figure where available.
         </p>
 
               
@@ -598,43 +600,56 @@
         
         </div>
 
+        <!-- RESIDUAL CALCULATION BASE -->
+        
+        <div
+          data-choice="residualBaseMode"
+          data-label="Residual base calculation"
+          data-options="auto:Automatic|manual:Manual"
+          data-default="auto">
+        </div>
+        
         <label for="residualBase">
-          Residual calculation base ($)
+          Vehicle cost used for residual calculation (ex GST) ($)
         </label>
-
+        
         <input
           id="residualBase"
           type="number"
           min="0"
-          value="55000"
+          value="62727.27"
         >
-
+        
+        <p class="muted">
+          Automatically estimated from the drive-away price,
+          less $3,000 in assumed on-road costs, then excluding
+          10% GST. Use your lease provider's asset cost where available.
+        </p>
+        
+        <!-- FINAL RESIDUAL CALCULATION -->
+        
         <div
           data-choice="residualMode"
-          data-label="Residual calculation"
+          data-label="Residual payment calculation"
           data-options="auto:Automatic|manual:Manual"
           data-default="auto">
         </div>
-
+        
         <div id="manualResidualBox" hidden>
+        
           <label for="manualResidual">
-            Quoted residual payable ($)
+            Quoted residual payable (including GST) ($)
           </label>
-
+        
           <input
             id="manualResidual"
             type="number"
             min="0"
-            value="15471.50"
+            value="19408.60"
           >
+        
         </div>
 
-        <p class="muted">
-          Automatic residuals use indicative ATO minimum percentages.
-          The calculation base may exclude GST.
-          Confirm the actual payable residual with your provider.
-        </p>
-      </details>
 
       <!-- HOME LOAN OFFSET -->
 
@@ -1640,6 +1655,37 @@ function updateResaleValue() {
 
 }
 
+
+// AUTOMATIC FBT BASE VALUE
+
+/*
+  Estimate the FBT base value by excluding $3,000
+  of assumed on-road costs from the drive-away price.
+
+  Users can manually override this estimate.
+*/
+
+function updateFbtBaseValue() {
+
+  const purchasePrice = readNumber("price");
+
+  if (purchasePrice === null) return;
+
+  if (state.fbtBaseMode === "auto") {
+
+    const estimatedFbtBase = Math.max(
+      0,
+      purchasePrice - 3000
+    );
+
+    $("fbtBase").value = estimatedFbtBase.toFixed(0);
+
+    formatNumberInput($("fbtBase"));
+
+  }
+
+}
+
   // ============================================================
   // 7. CAR LOAN CALCULATION
   // ============================================================
@@ -2108,8 +2154,8 @@ function updateResaleValue() {
     $("additionalRunningCosts").hidden =
       state.runningIncluded === "yes";
 
-    
     updateResaleValue();
+    updateFbtBaseValue();
 
     updateRunningCostControls("new");
     updateRunningCostControls("current");
@@ -2759,7 +2805,18 @@ $("newResale").addEventListener("input", () => {
 
 });
 
+  // Automatically switch to Manual when the FBT base is edited.
+$("fbtBase").addEventListener("input", () => {
+
+  if (state.fbtBaseMode === "auto") {
+    state.fbtBaseMode = "manual";
+  }
+
+});
+
   calculate();
+
+  
 
 })();
 </script>
