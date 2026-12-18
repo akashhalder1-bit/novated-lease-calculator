@@ -1686,7 +1686,34 @@ const resalePercentages = {
   
   }
 
-  
+  // AUTOMATIC RESIDUAL BASE VALUE
+
+  /*
+    Estimate the residual calculation base (ex GST) from
+    the drive-away price, less $3,000 in assumed on-road
+    costs, then excluding 10% GST.
+  */
+
+  function updateResidualBaseValue() {
+
+    const purchasePrice = readNumber("price");
+
+    if (purchasePrice === null) return;
+
+    if (state.residualBaseMode === "auto") {
+
+      const estimatedResidualBase = Math.max(
+        0,
+        (purchasePrice - 3000) / 1.1
+      );
+
+      $("residualBase").value = estimatedResidualBase.toFixed(2);
+
+      formatNumberInput($("residualBase"));
+
+    }
+
+  }
 
   // ============================================================
   // 7. CAR LOAN CALCULATION
