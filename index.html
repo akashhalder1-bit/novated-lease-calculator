@@ -573,8 +573,15 @@
             data-choice="runningIncluded"
             data-label="Are running costs included in the lease quote?"
             data-options="yes:Yes|no:No"
-            data-default="yes">
+            data-default="no">
           </div>
+
+          <p class="muted">
+            If running costs are included in your lease quote, 
+            no additional expenses are added. Otherwise, enter 
+            your estimated annual running costs below and select whether 
+            they are paid pre-tax or post-tax.
+          </p>
         
           <!-- Additional running costs (only shown when excluded from quote) -->
           
@@ -591,13 +598,7 @@
           
           </div>
         
-          <p class="muted">
-            If running costs are included in your lease quote, 
-            no additional expenses are added. Otherwise, enter 
-            your estimated annual running costs and select whether 
-            they are paid pre-tax or post-tax.
-          </p>
-        
+       
         </div>
 
         <!-- RESIDUAL CALCULATION BASE -->
@@ -682,7 +683,7 @@
             min="0"
             max="30"
             step="0.05"
-            value="5.75"
+            value="6.40"
           >
 
           <div id="detailedOffsetSettings" hidden>
@@ -732,7 +733,7 @@
           min="0"
           max="100"
           step="0.1"
-          value="7"
+          value="9"
         >
 
         <label for="deposit">Cash deposit ($)</label>
@@ -763,7 +764,7 @@
           id="currentValue"
           type="number"
           min="0"
-          value="18000"
+          value="30000"
         >
 
         <label for="currentResale">
@@ -774,7 +775,7 @@
           id="currentResale"
           type="number"
           min="0"
-          value="9000"
+          value="15000"
         >
 
         <div id="currentRunningCosts"></div>
